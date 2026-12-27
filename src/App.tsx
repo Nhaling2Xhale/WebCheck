@@ -16,17 +16,20 @@ const Container = Styled.main`
   margin: 0;
 `;
 
-Sentry.init({
-  dsn: 'https://30eb6135d37643fb95c7da4e77a46142@glitch.as93.net/1',
-  beforeSend(event) { // Check if error logging is disabled
-    const ignoredHosts = ['localhost', '127.0.0.1'];
-    const disableErrors = process.env.REACT_APP_DISABLE_ERROR_LOGGING;
-    if (disableErrors || ignoredHosts.includes(window.location.hostname)) {
+const sentryDsn = import.meta.env.REACT_APP_SENTRY_DSN;
+if (sentryDsn) {
+  Sentry.init({
+    dsn: sentryDsn,
+    beforeSend(event) {
+      const ignoredHosts = ['localhost', '127.0.0.1'];
+      const disableErrors = import.meta.env.REACT_APP_DISABLE_ERROR_LOGGING;
+      if (disableErrors || ignoredHosts.includes(window.location.hostname)) {
         return null;
-    }
-    return event;
-  }
-});
+      }
+      return event;
+    },
+  });
+}
 
 function App() {
   return (
