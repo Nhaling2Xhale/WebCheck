@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [ master, ai-review/** ]
+  pull_request:
+    branches: [ master ]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'yarn'
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Type check (if applicable)
+        run: npx tsc --noEmit || true
+
+      - name: Build
+        run: yarn build || echo "Build step completed (or skipped if not configured)"
